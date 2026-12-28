@@ -40,19 +40,25 @@ One vector is one falsifiable test case. From `vectors/github-aws.json`:
 
 ```json
 {
-  "id": "gh-aws-0007",
+  "id": "gh-aws-pull-request-subject",
   "issuer": "github",
-  "subject": "repo:acme/webapp:pull_request",
-  "condition": { "consumer": "aws-stringlike", "pattern": "repo:acme/webapp:*" },
+  "subject": "repo:octo-org/octo-repo:pull_request",
+  "condition": { "consumer": "aws-stringlike", "claim": "sub", "pattern": "repo:octo-org/octo-repo:*" },
   "expect": "match",
   "judgment": {
     "grade": "dangerous",
-    "reason": "pattern admits pull_request runs"
+    "reason": "The condition admits the pull_request subject, so unreviewed code proposed in a pull request can assume the role before it lands on any protected branch.",
+    "patterns": ["pull-request", "wildcard-suffix"]
   },
-  "sources": ["https://docs.github.com/..."],
-  "status": "documented"
+  "status": "observed",
+  "sources": [
+    "https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect",
+    "https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services"
+  ]
 }
 ```
+
+(Its `description` and `observation` fields are left out here.)
 
 Read it as: *"an issuer minted this subject; an admin wrote this rule; here is whether they match;
 here is whether the rule is safe; here is the doc that proves it."*
@@ -69,11 +75,9 @@ Two fields carry the honesty:
 - **`sources`** — every vector cites a primary source. Required by the schema.
 - **`status`** — `documented` (derived from docs) vs `observed` (confirmed against a real
   issuer/cloud; an `observed` vector must carry an `observation` block with method, date and
-  verbatim evidence — the schema enforces it). The first `observed` vectors were committed
-  2026-08-30 via the AWS IAM policy simulator, and every `observed` vector in the tree today
-  carries `observation.date` 2026-08-31, when the runs were repeated with committed transcripts.
-  They are all in `github-aws` and all from that one method — **no token exchange has been
-  observed on any cloud**. The live split is in the README's generated
+  verbatim evidence — the schema enforces it). The `observed` vectors are all in `github-aws`, by
+  two methods: the AWS IAM policy simulator, dated 2026-08-31, and tokens a GitHub Actions run minted
+  on 2026-10-08 — **no token exchange has been observed on any cloud**. The live split is in the README's generated
   [Coverage](README.md#coverage) block (never hardcoded here — it went stale the first time).
 
 ## The files
